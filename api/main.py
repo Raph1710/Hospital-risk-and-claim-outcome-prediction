@@ -17,9 +17,12 @@ import json
 import pickle
 import random
 import logging
+import warnings
 from pathlib import Path
 from datetime import datetime
 from typing import List, Dict, Any, Optional
+
+warnings.filterwarnings("ignore")
 
 import numpy as np
 import pandas as pd
@@ -284,6 +287,19 @@ class BatchPredictionRequest(BaseModel):
 
 class GenerateSampleRequest(BaseModel):
     count: int = Field(5, ge=1, le=50, example=5)
+
+class ScenarioSimulationRequest(BaseModel):
+    scenario_id: Optional[str] = Field("cardiac_icu", example="cardiac_icu")
+    patient_id: Optional[str] = Field(None, example="PAT-10842")
+    age: int = Field(68, ge=0, le=120, example=68)
+    gender: str = Field("Male", example="Male")
+    city: str = Field("Mumbai", example="Mumbai")
+    department: str = Field("Cardiology", example="Cardiology")
+    visit_type: str = Field("ICU", example="ICU")
+    length_of_stay_hours: float = Field(96.0, ge=0.5, le=1000.0, example=96.0)
+    chronic_flag: int = Field(1, ge=0, le=1, example=1)
+    insurance_provider: str = Field("CareOne", example="CareOne")
+    billed_amount: float = Field(85000.0, ge=100.0, le=500000.0, example=85000.0)
 
 # Initialize FastAPI App
 app = FastAPI(
@@ -785,6 +801,270 @@ def generate_synthetic_samples(payload: GenerateSampleRequest):
         "generated_count": len(new_records),
         "records": new_records
     }
+
+
+@app.post("/api/simulate/workflow")
+def simulate_hospital_workflow(payload: ScenarioSimulationRequest):
+    """
+    Executes an end-to-end hospital scenario simulation:
+    - Stages patient through admission intake, Model A clinical acuity stratification,
+      clinical protocol dispatch, care delivery, and Model B claim denial scrubbing.
+    - Returns structured 6-stage operational timeline and clinical/financial directives.
+    """
+    t0 = time.time()
+    if not registry.is_ready:
+        raise HTTPException(status_code=503, detail="Hospital ML models are not loaded.")
+
+    row_dict = payload.dict()
+    patient_id = payload.patient_id or f"PAT-{random.randint(10000, 99999)}"
+    visit_id = f"ENC-{random.randint(100000, 999999)}"
+    now_str = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+
+    # 1. Model A Inference
+    df_a = build_model_a_df(row_dict)
+    raw_pred_a = registry.model_a.predict(df_a)
+    if registry.label_encoder_a is not None:
+        predicted_risk = str(registry.label_encoder_a.inverse_transform(raw_pred_a)[0])
+        classes_a = registry.label_encoder_a.classes_.tolist()
+    else:
+        predicted_risk = str(raw_pred_a[0])
+        classes_a = ["High", "Low", "Medium"]
+
+    probs_a = {}
+    if hasattr(registry.model_a, "predict_proba"):
+        pa = registry.model_a.predict_proba(df_a)[0]
+        for c, p in zip(classes_a, pa):
+            probs_a[c] = round(float(p), 4)
+
+    # 2. Clinical Decision Support Orders
+    clinical_orders = []
+    if predicted_risk == "High":
+        clinical_orders.append({
+            "order": "Critical Care Level 1 Telemetry",
+            "detail": "Initiate continuous multi-lead cardiac telemetry, continuous SpO2, and automated vitals alerting.",
+            "priority": "STAT"
+        })
+        clinical_orders.append({
+            "order": "Attending Specialist Bedside Consult",
+            "detail": f"Mandatory bedside clinical evaluation by {payload.department} specialist within 15 minutes.",
+            "priority": "STAT"
+        })
+        if payload.chronic_flag == 1:
+            clinical_orders.append({
+                "order": "Chronic Comorbidity Co-Management Protocol",
+                "detail": "Endocrine/Cardio-renal co-management protocol initiated for multi-system comorbidity.",
+                "priority": "URGENT"
+            })
+        clinical_orders.append({
+            "order": "Monitored Bed Allocation Priority",
+            "detail": "Assign ICU or designated step-down monitored bed with nurse-to-patient ratio 1:2.",
+            "priority": "URGENT"
+        })
+    elif predicted_risk == "Medium":
+        clinical_orders.append({
+            "order": "Intermediate Acuity Vitals Tracking",
+            "detail": "Serial vital signs assessment every 4 hours with automated Early Warning Score (NEWS) calculation.",
+            "priority": "ROUTINE"
+        })
+        clinical_orders.append({
+            "order": "24-Hour Clinical Trajectory Review",
+            "detail": "Review response to initial medical therapy before determining inpatient admission vs. ambulatory discharge.",
+            "priority": "ROUTINE"
+        })
+    else:
+        clinical_orders.append({
+            "order": "Standard Care / Ambulatory Fast-Track",
+            "detail": "Patient cleared for standard ward placement or ambulatory discharge with outpatient follow-up in 7 days.",
+            "priority": "LOW"
+        })
+
+    # 3. Model B Inference (Pre-Claim Scrubbing)
+    df_b = build_model_b_df(row_dict, risk_score=predicted_risk)
+    raw_pred_b = registry.model_b.predict(df_b)
+    predicted_claim = str(raw_pred_b[0])
+    classes_b = registry.model_b.classes_.tolist() if hasattr(registry.model_b, "classes_") else ["Paid", "Pending", "Rejected"]
+
+    probs_b = {}
+    if hasattr(registry.model_b, "predict_proba"):
+        pb = registry.model_b.predict_proba(df_b)[0]
+        for c, p in zip(classes_b, pb):
+            probs_b[c] = round(float(p), 4)
+
+    # 4. Financial RCM Safeguards
+    rej_prob = probs_b.get("Rejected", 0.0)
+    payer_hist_rate = DEFAULT_PROVIDER_REJECTION.get(payload.insurance_provider, 0.15)
+    revenue_at_risk = payload.billed_amount if predicted_claim == "Rejected" else (round(payload.billed_amount * rej_prob, 2) if rej_prob > 0.35 else 0.0)
+
+    rcm_safeguards = []
+    if predicted_claim == "Rejected":
+        rcm_safeguards.append({
+            "action": "Pre-Submission Scrub Lock",
+            "detail": f"Automated billing hold placed. Payer {payload.insurance_provider} exhibits historical dispute rate of {payer_hist_rate*100:.1f}%. Attach physician clinical narrative.",
+            "status": "ACTION REQUIRED"
+        })
+        rcm_safeguards.append({
+            "action": "ICD-10 Medical Necessity Crosswalk",
+            "detail": f"Verify primary and secondary ICD-10 diagnostic codes justify total billed charges (${payload.billed_amount:,.2f}) and {payload.length_of_stay_hours} hours stay.",
+            "status": "PENDING REVIEW"
+        })
+    elif predicted_claim == "Pending":
+        rcm_safeguards.append({
+            "action": "Prior-Authorization Rapid Escalation",
+            "detail": f"Transmit electronic pre-authorization token directly to {payload.insurance_provider} portal to eliminate 30-day adjudication stall.",
+            "status": "IN PROGRESS"
+        })
+    else:
+        rcm_safeguards.append({
+            "action": "Clean Claim Auto-Submission",
+            "detail": "Claim profile satisfies clean adjudication thresholds. Direct EDI 837 batch clearance approved.",
+            "status": "APPROVED"
+        })
+
+    if payload.billed_amount > OVERALL_AVG_BILL:
+        rcm_safeguards.append({
+            "action": "High-Dollar Encounter Financial Audit",
+            "detail": f"Billed charges (${payload.billed_amount:,.2f}) exceed institution average (${OVERALL_AVG_BILL:,.2f}). Internal coding verification queued.",
+            "status": "AUDIT QUEUE"
+        })
+
+    # 5. 6-Stage Real-World Hospital Journey Timeline
+    timeline = [
+        {
+            "step": 1,
+            "phase": "Patient Intake & Triage",
+            "department": payload.department,
+            "timestamp": "00:00 (Admission)",
+            "summary": f"Patient {patient_id} ({payload.age}y {payload.gender}) registered via {payload.visit_type} setting in {payload.city}.",
+            "status": "Completed"
+        },
+        {
+            "step": 2,
+            "phase": "Model A: Clinical Acuity Stratification",
+            "department": "Clinical Decision Support",
+            "timestamp": "00:02 (+2 min)",
+            "summary": f"XGBoost scored acuity as {predicted_risk} Risk ({probs_a.get(predicted_risk, 0.9)*100:.1f}% probability) with latency {round((time.time()-t0)*1000, 1)}ms.",
+            "status": "High Priority" if predicted_risk == "High" else ("Guarded" if predicted_risk == "Medium" else "Standard Care")
+        },
+        {
+            "step": 3,
+            "phase": "Clinical Protocol Execution",
+            "department": f"{payload.department} Monitored Care",
+            "timestamp": "00:10 (+10 min)",
+            "summary": clinical_orders[0]["order"] if clinical_orders else "Standard medical protocol active.",
+            "status": "Active Order"
+        },
+        {
+            "step": 4,
+            "phase": "Care Delivery & Charge Accumulation",
+            "department": "Hospital Billing & Pharmacy",
+            "timestamp": f"{payload.length_of_stay_hours:.0f}:00 (Discharge)",
+            "summary": f"Encounter completed over {payload.length_of_stay_hours} hours. Accumulated hospital charges: ${payload.billed_amount:,.2f}.",
+            "status": "Completed"
+        },
+        {
+            "step": 5,
+            "phase": "Model B: Pre-Claim Denial Scrubbing",
+            "department": "Revenue Cycle Intelligence",
+            "timestamp": f"{payload.length_of_stay_hours:.0f}:15 (+15 min)",
+            "summary": f"Random Forest evaluated payer {payload.insurance_provider} against historical billing models. Result: {predicted_claim}.",
+            "status": "Denial Alert" if predicted_claim == "Rejected" else ("Adjudication Watch" if predicted_claim == "Pending" else "Clean Claim")
+        },
+        {
+            "step": 6,
+            "phase": "RCM Safeguard & Electronic Adjudication",
+            "department": "Patient Financial Services",
+            "timestamp": f"{payload.length_of_stay_hours:.0f}:30 (+30 min)",
+            "summary": rcm_safeguards[0]["action"] if rcm_safeguards else "Electronic EDI submission dispatched.",
+            "status": "Safeguarded"
+        }
+    ]
+
+    latency_ms = (time.time() - t0) * 1000.0
+
+    output = {
+        "patient_id": patient_id,
+        "visit_id": visit_id,
+        "timestamp": now_str,
+        "latency_ms": round(latency_ms, 2),
+        "inputs": row_dict,
+        "clinical_acuity": {
+            "predicted_risk": predicted_risk,
+            "confidence": round(float(np.max(list(probs_a.values()))), 4) if probs_a else 1.0,
+            "probabilities": probs_a,
+            "orders": clinical_orders
+        },
+        "financial_rcm": {
+            "predicted_claim": predicted_claim,
+            "confidence": round(float(np.max(list(probs_b.values()))), 4) if probs_b else 1.0,
+            "probabilities": probs_b,
+            "revenue_at_risk": revenue_at_risk,
+            "payer_rejection_rate": f"{payer_hist_rate*100:.1f}%",
+            "safeguards": rcm_safeguards
+        },
+        "timeline": timeline
+    }
+
+    record_audit("/api/simulate/workflow", row_dict, output, latency_ms)
+    return output
+
+
+@app.get("/api/simulate/stream")
+def simulate_stream_encounter():
+    """Generates a single live simulated admission with dual-model scoring and real hospital directives."""
+    dept = random.choice(DEPARTMENTS)
+    vtype = "ICU" if dept == "ICU" else ("ER" if dept == "ER" else random.choice(["OPD", "ER"]))
+    gender = random.choice(GENDERS)
+    city = random.choice(CITIES)
+    provider = random.choice(PROVIDERS)
+    age = int(np.random.normal(56, 17))
+    age = max(18, min(92, age))
+    chronic = 1 if (age > 60 or random.random() < 0.35) else 0
+
+    if dept == "ICU":
+        los = round(float(np.random.uniform(48, 168)), 1)
+        bill = round(float(np.random.uniform(42000, 115000)), 2)
+    elif dept == "ER":
+        los = round(float(np.random.uniform(2, 36)), 1)
+        bill = round(float(np.random.uniform(8000, 48000)), 2)
+    else:
+        los = round(float(np.random.uniform(4, 48)), 1)
+        bill = round(float(np.random.uniform(3200, 25000)), 2)
+
+    rec = {
+        "patient_id": f"P-{random.randint(10000, 99999)}",
+        "visit_id": f"ENC-{random.randint(100000, 999999)}",
+        "timestamp": datetime.utcnow().strftime("%H:%M:%S UTC"),
+        "age": age,
+        "gender": gender,
+        "city": city,
+        "department": dept,
+        "visit_type": vtype,
+        "length_of_stay_hours": los,
+        "chronic_flag": chronic,
+        "insurance_provider": provider,
+        "billed_amount": bill
+    }
+
+    df_a = build_model_a_df(rec)
+    raw_a = registry.model_a.predict(df_a)
+    pred_risk = registry.label_encoder_a.inverse_transform(raw_a)[0] if registry.label_encoder_a else str(raw_a[0])
+    rec["predicted_risk"] = pred_risk
+
+    df_b = build_model_b_df(rec, risk_score=pred_risk)
+    pred_claim = str(registry.model_b.predict(df_b)[0])
+    rec["predicted_claim_status"] = pred_claim
+
+    if pred_risk == "High":
+        action_note = "STAT Level 1 Telemetry & Monitored Bed Order"
+    elif pred_claim == "Rejected":
+        action_note = f"Pre-Submission Hold ({provider} Dispute Scrutiny)"
+    elif pred_risk == "Medium":
+        action_note = "Intermediate Vitals & 4-Hour Early Warning Check"
+    else:
+        action_note = "Standard Ward Care & Clean Claim Clearance"
+
+    rec["action_note"] = action_note
+    return rec
 
 
 @app.get("/api/logs")

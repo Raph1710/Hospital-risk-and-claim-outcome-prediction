@@ -449,38 +449,39 @@
     </section>
 
 
-    <!-- ================= TAB 3: CLINICAL & BILLING SIMULATOR ================= -->
+    <!-- ================= TAB 3: REAL-WORLD CLINICAL & FINANCIAL SIMULATOR ================= -->
     <section id="tab-simulator" class="tab-pane">
       <div class="workbench-header">
         <div>
-          <h2 class="workbench-title">Clinical &amp; Billing Inference Simulator</h2>
-          <p class="workbench-desc">Input custom admission attributes or select a clinical preset to trigger simultaneous real-time inference on Model A (Risk) and Model B (Claim Denial).</p>
+          <h2 class="workbench-title">Real-World Clinical &amp; Financial Operations Simulator</h2>
+          <p class="workbench-desc">Simulate the end-to-end journey of hospital admissions: from triage risk stratification (Model A) and immediate clinical decision support, through length of stay charge accumulation, to discharge revenue cycle denial scrubbing (Model B).</p>
         </div>
       </div>
 
-      <!-- Segmented Presets Bar -->
+      <!-- Segmented Real-World Scenario Presets Bar -->
       <div class="segmented-presets-bar">
-        <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); align-self: center; padding: 0 8px;">PRESETS:</span>
+        <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); align-self: center; padding: 0 8px;">SCENARIO PRESETS:</span>
         <button class="preset-segment-btn" id="preset-icu-cardiac">
           <svg class="ui-icon sm" style="color: var(--tag-danger-text);" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          ICU Chronic Cardiac
-        </button>
-        <button class="preset-segment-btn" id="preset-outpatient">
-          <svg class="ui-icon sm" style="color: var(--tag-success-text);" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          Routine Outpatient
+          Scenario 1: Acute Coronary ICU Admission (CareOne)
         </button>
         <button class="preset-segment-btn" id="preset-emergency-trauma">
           <svg class="ui-icon sm" style="color: var(--tag-warning-text);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Emergency Trauma (High Bill)
+          Scenario 2: Emergency Orthopedic Trauma (MediCareX)
+        </button>
+        <button class="preset-segment-btn" id="preset-outpatient">
+          <svg class="ui-icon sm" style="color: var(--tag-success-text);" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Scenario 3: Routine Ambulatory Consultation (HealthPlus)
         </button>
         <button class="preset-segment-btn" id="preset-high-denial">
           <svg class="ui-icon sm" style="color: var(--tag-danger-text);" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
-          High Denial Risk Carrier
+          Scenario 4: Diabetic Nephropathy Escalation (CareOne)
         </button>
       </div>
 
+      <!-- Main Grounded 2-Panel Simulation Grid -->
       <div class="panel-grid-2">
-        <!-- Input Form Panel -->
+        <!-- Panel 1: Intake & Encounter Parameters -->
         <div class="workbench-panel">
           <div class="panel-header-bar">
             <span class="panel-header-title">
@@ -492,11 +493,18 @@
                 <line x1="20" y1="21" x2="20" y2="16"/>
                 <line x1="20" y1="12" x2="20" y2="3"/>
               </svg>
-              Encounter Parameters
+              Admission Intake &amp; Patient Profile
             </span>
-            <span class="panel-tag">Input Features</span>
+            <span class="panel-tag" id="sim-scenario-tag">Scenario: Acute Coronary ICU</span>
           </div>
           <div class="panel-body">
+
+            <!-- Real-World Clinical Vignette Context -->
+            <div class="scenario-narrative-box" id="scenario-narrative-box">
+              <strong id="scenario-title-text">Acute Coronary Syndrome - High Acuity Encounter</strong>
+              <span id="scenario-desc-text">68-year-old patient presenting with acute retrosternal chest pain and diaphoresis. History of essential hypertension and diabetes mellitus. Admitted directly to Cardiology ICU for telemetry, serial troponins, and cardiology consult. Payer: CareOne (Historical Denial Frequency: 30.3%).</span>
+            </div>
+
             <form id="simulator-form" class="form-grid-enterprise">
               <div class="form-field">
                 <label for="sim-age">Patient Age</label>
@@ -512,34 +520,34 @@
               </div>
 
               <div class="form-field">
-                <label for="sim-city">Location / City</label>
+                <label for="sim-city">Location / Facility</label>
                 <select id="sim-city">
-                  <option value="Mumbai">Mumbai</option>
-                  <option value="Delhi">Delhi</option>
-                  <option value="Bangalore">Bangalore</option>
-                  <option value="Chennai">Chennai</option>
-                  <option value="Pune">Pune</option>
-                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Mumbai">Mumbai Regional Medical</option>
+                  <option value="Delhi">Delhi Central Hospital</option>
+                  <option value="Bangalore">Bangalore General</option>
+                  <option value="Chennai">Chennai City Hospital</option>
+                  <option value="Pune">Pune Metro Clinic</option>
+                  <option value="Hyderabad">Hyderabad Health Campus</option>
                 </select>
               </div>
 
               <div class="form-field">
-                <label for="sim-department">Department</label>
+                <label for="sim-department">Clinical Specialty</label>
                 <select id="sim-department">
                   <option value="Cardiology">Cardiology</option>
                   <option value="ICU">ICU</option>
-                  <option value="ER">ER</option>
+                  <option value="ER">Emergency Room (ER)</option>
                   <option value="Neurology">Neurology</option>
                   <option value="Orthopedics">Orthopedics</option>
-                  <option value="General">General</option>
+                  <option value="General">General Medicine</option>
                 </select>
               </div>
 
               <div class="form-field">
-                <label for="sim-visittype">Visit Setting</label>
+                <label for="sim-visittype">Admission Setting</label>
                 <select id="sim-visittype">
-                  <option value="ICU">ICU Admission</option>
-                  <option value="ER">Emergency Room</option>
+                  <option value="ICU">ICU Critical Admission</option>
+                  <option value="ER">Emergency Room (ER)</option>
                   <option value="OPD">Outpatient (OPD)</option>
                 </select>
               </div>
@@ -552,8 +560,8 @@
               <div class="form-field">
                 <label for="sim-chronic">Chronic Comorbidity</label>
                 <select id="sim-chronic">
-                  <option value="1">Present (Flag = 1)</option>
-                  <option value="0">None (Flag = 0)</option>
+                  <option value="1">Comorbidity Present (Flag = 1)</option>
+                  <option value="0">None Documented (Flag = 0)</option>
                 </select>
               </div>
 
@@ -570,13 +578,17 @@
               <div class="form-field full">
                 <label for="sim-bill">Billed Amount ($ USD)</label>
                 <input type="number" step="100" id="sim-bill" min="100" max="500000" value="85000" required>
-                <span style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Institution Average Reference: $24,711.37</span>
+                <span style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Institution Average Encounter Charge: $24,711.37</span>
               </div>
 
               <div class="form-field full" style="margin-top: 6px; display: flex; gap: 8px;">
                 <button type="submit" class="btn-ctrl primary" style="flex: 1; justify-content: center; padding: 9px;" id="btn-run-simulation">
                   <svg class="ui-icon sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                  Execute Inferences
+                  Execute Live Simulation
+                </button>
+                <button type="button" class="btn-ctrl" style="justify-content: center; padding: 9px 14px;" id="btn-step-walkthrough">
+                  <svg class="ui-icon sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  Play 6-Stage Journey
                 </button>
                 <button type="button" class="btn-ctrl" id="btn-clear-sim">
                   Reset
@@ -586,7 +598,7 @@
           </div>
         </div>
 
-        <!-- Decision Output Console -->
+        <!-- Panel 2: Dual Intelligence Decision Console -->
         <div class="workbench-panel">
           <div class="panel-header-bar">
             <span class="panel-header-title">
@@ -594,16 +606,20 @@
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 14 14"/>
               </svg>
-              Dual Decision Output Console
+              Dual Intelligence Decision Console
             </span>
-            <span class="panel-tag" id="sim-latency-badge">Latency: --</span>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <span class="panel-tag" id="sim-encounter-id">ENC-78142</span>
+              <span class="panel-tag" id="sim-latency-badge">Latency: 2.4 ms</span>
+            </div>
           </div>
           <div class="panel-body">
-            <!-- Model A Assessment -->
-            <div style="margin-bottom: 20px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 0.8rem; font-weight: 700;">Model A: Visit Risk Stratification</span>
-                <span class="status-tag high" id="badge-sim-risk">High Risk</span>
+
+            <!-- Model A: Visit Acuity Assessment -->
+            <div style="margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 0.8rem; font-weight: 700;">Model A: Visit Acuity Triage (XGBoost)</span>
+                <span class="status-tag high" id="badge-sim-risk">High Risk (STAT Alert)</span>
               </div>
               <div class="prob-meter-row">
                 <span class="prob-meter-label">High</span>
@@ -622,18 +638,24 @@
               </div>
 
               <div class="output-protocol-box danger" id="rec-box-risk">
-                <strong style="color: var(--text-primary);">Clinical Triage Protocol:</strong>
+                <strong style="color: var(--text-primary);">Clinical Decision Support Directives:</strong>
                 <ul id="rec-list-risk">
-                  <li>Priority Critical Care Review: Specialist review required.</li>
+                  <li>Critical Care Level 1 Telemetry: Initiate continuous multi-lead cardiac telemetry and automated SpO2 alerting.</li>
+                  <li>Attending Specialist Bedside Consult: Mandatory bedside clinical evaluation by Cardiology specialist within 15 minutes.</li>
+                  <li>Chronic Comorbidity Co-Management: Endocrine/Cardio-renal co-management protocol initiated for chronic risk factors.</li>
+                  <li>Monitored Bed Allocation: Priority reservation for ICU/Step-Down unit with nurse-to-patient ratio 1:2.</li>
                 </ul>
               </div>
             </div>
 
-            <!-- Model B Assessment -->
-            <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 0.8rem; font-weight: 700;">Model B: Claim Denial &amp; Revenue Leakage</span>
-                <span class="status-tag rejected" id="badge-sim-claim">Rejected (Denied)</span>
+            <!-- Model B: Claim Denial Assessment -->
+            <div style="margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 0.8rem; font-weight: 700;">Model B: Claim Denial &amp; RCM Mitigation (Random Forest)</span>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <span class="panel-tag" id="sim-revenue-at-risk" style="color: #fb7185; border-color: #881337;">$85,000.00 At Risk</span>
+                  <span class="status-tag rejected" id="badge-sim-claim">Rejected (Denial Risk)</span>
+                </div>
               </div>
               <div class="prob-meter-row">
                 <span class="prob-meter-label">Paid</span>
@@ -652,16 +674,164 @@
               </div>
 
               <div class="output-protocol-box danger" id="rec-box-claim">
-                <strong style="color: var(--text-primary);">Billing &amp; Revenue Compliance Protocol:</strong>
+                <strong style="color: var(--text-primary);">Pre-Submission Denial Mitigation Safeguards:</strong>
                 <ul id="rec-list-claim">
-                  <li>Pre-submission scrub required: High historical denial rate on carrier.</li>
+                  <li>Pre-Submission Scrub Lock: Automated billing hold placed. Payer CareOne exhibits historical dispute rate of 30.3%. Attach physician clinical narrative.</li>
+                  <li>ICD-10 Medical Necessity Crosswalk: Verify secondary diagnoses support total billed charges ($85,000.00) and 96 hours stay.</li>
+                  <li>High-Dollar Financial Audit: Billed charges exceed institution baseline ($24,711.37). Coding review required before EDI transmission.</li>
                 </ul>
+              </div>
+            </div>
+
+            <!-- Integrated 6-Stage Hospital Journey Timeline -->
+            <div class="sim-timeline-container">
+              <div class="sim-timeline-header">
+                <span class="sim-timeline-header-title">Hospital Encounter 6-Stage Journey Timeline</span>
+                <span class="panel-tag" id="sim-walkthrough-status">Standard Execution</span>
+              </div>
+              <div class="sim-timeline" id="sim-timeline-steps">
+                <!-- Dynamically populated or initialized -->
+                <div class="sim-timeline-step completed" id="timeline-step-1">
+                  <div class="sim-timeline-marker">1</div>
+                  <div class="sim-timeline-content">
+                    <div class="sim-timeline-top">
+                      <span class="sim-timeline-phase">Patient Admission &amp; Intake</span>
+                      <span class="sim-timeline-time">00:00 (Admission)</span>
+                    </div>
+                    <p class="sim-timeline-desc">Patient registered into Cardiology via ICU setting. Vitals and comorbidities captured.</p>
+                  </div>
+                </div>
+
+                <div class="sim-timeline-step completed" id="timeline-step-2">
+                  <div class="sim-timeline-marker">2</div>
+                  <div class="sim-timeline-content">
+                    <div class="sim-timeline-top">
+                      <span class="sim-timeline-phase">Model A: Clinical Acuity Stratification</span>
+                      <span class="sim-timeline-time">00:02 (+2 min)</span>
+                    </div>
+                    <p class="sim-timeline-desc">XGBoost classified encounter as High Risk (94.2% probability) within 2.4 ms.</p>
+                  </div>
+                </div>
+
+                <div class="sim-timeline-step completed" id="timeline-step-3">
+                  <div class="sim-timeline-marker">3</div>
+                  <div class="sim-timeline-content">
+                    <div class="sim-timeline-top">
+                      <span class="sim-timeline-phase">Clinical Protocol Dispatch</span>
+                      <span class="sim-timeline-time">00:10 (+10 min)</span>
+                    </div>
+                    <p class="sim-timeline-desc">Level 1 Telemetry ordered; attending cardiologist paged for bedside consult.</p>
+                  </div>
+                </div>
+
+                <div class="sim-timeline-step completed" id="timeline-step-4">
+                  <div class="sim-timeline-marker">4</div>
+                  <div class="sim-timeline-content">
+                    <div class="sim-timeline-top">
+                      <span class="sim-timeline-phase">Care Delivery &amp; Charge Accumulation</span>
+                      <span class="sim-timeline-time">96:00 (Discharge)</span>
+                    </div>
+                    <p class="sim-timeline-desc">ICU treatment concluded over 96.0 hours. Accumulated hospital charges: $85,000.00.</p>
+                  </div>
+                </div>
+
+                <div class="sim-timeline-step completed" id="timeline-step-5">
+                  <div class="sim-timeline-marker">5</div>
+                  <div class="sim-timeline-content">
+                    <div class="sim-timeline-top">
+                      <span class="sim-timeline-phase">Model B: Pre-Claim Denial Scrubbing</span>
+                      <span class="sim-timeline-time">96:15 (+15 min)</span>
+                    </div>
+                    <p class="sim-timeline-desc">Random Forest evaluated payer CareOne. Rejection probability flagged at 78.5%.</p>
+                  </div>
+                </div>
+
+                <div class="sim-timeline-step completed" id="timeline-step-6">
+                  <div class="sim-timeline-marker">6</div>
+                  <div class="sim-timeline-content">
+                    <div class="sim-timeline-top">
+                      <span class="sim-timeline-phase">RCM Safeguard &amp; Electronic Adjudication</span>
+                      <span class="sim-timeline-time">96:30 (+30 min)</span>
+                    </div>
+                    <p class="sim-timeline-desc">Pre-submission hold applied; clinical chart attached. $85,000.00 revenue protected.</p>
+                  </div>
+                </div>
               </div>
             </div>
 
           </div>
         </div>
       </div>
+
+      <!-- Panel 3: Live Hospital Admissions Unit Stream & Operating Board -->
+      <div class="stream-panel">
+        <div class="panel-header-bar">
+          <span class="panel-header-title">
+            <svg class="ui-icon sm" viewBox="0 0 24 24">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Live Hospital Unit Admissions Stream (Real-Time Ingestion Simulation)
+          </span>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button class="btn-ctrl primary" id="btn-stream-toggle">
+              <svg class="ui-icon sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="stream-btn-text">Start Live Admissions Stream</span>
+            </button>
+            <button class="btn-ctrl" id="btn-stream-step">
+              <svg class="ui-icon sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              Step Encounter
+            </button>
+            <button class="btn-ctrl" id="btn-stream-clear">Clear Board</button>
+          </div>
+        </div>
+
+        <!-- Stream KPI Summary Bar -->
+        <div class="stream-kpi-bar">
+          <div class="stream-kpi-item">
+            <span class="stream-kpi-label">Encounters Processed</span>
+            <div class="stream-kpi-value" id="kpi-stream-count">0</div>
+          </div>
+          <div class="stream-kpi-item">
+            <span class="stream-kpi-label">High-Acuity Interventions</span>
+            <div class="stream-kpi-value" id="kpi-stream-high-risk" style="color: #fb7185;">0</div>
+          </div>
+          <div class="stream-kpi-item">
+            <span class="stream-kpi-label">Denial Holds Intercepted</span>
+            <div class="stream-kpi-value" id="kpi-stream-denials" style="color: #fbbf24;">0</div>
+          </div>
+          <div class="stream-kpi-item">
+            <span class="stream-kpi-label">Protected Revenue Value</span>
+            <div class="stream-kpi-value" id="kpi-stream-revenue" style="color: #34d399;">$0</div>
+          </div>
+        </div>
+
+        <!-- Stream Real-Time Table -->
+        <div class="stream-table-wrapper">
+          <table class="dataset-grid-table">
+            <thead>
+              <tr>
+                <th style="width: 80px;">Time</th>
+                <th style="width: 95px;">Encounter ID</th>
+                <th style="width: 110px;">Patient Profile</th>
+                <th style="width: 140px;">Dept &amp; Setting</th>
+                <th style="width: 110px;">Model A (Risk)</th>
+                <th style="width: 110px;">Model B (Claim)</th>
+                <th style="width: 100px;">Billed Amount</th>
+                <th>Automated Hospital Protocol Directive</th>
+                <th style="width: 75px; text-align: center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="stream-tbody">
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                  Live Admissions Stream is paused. Click "Start Live Admissions Stream" or "Step Encounter" to simulate incoming hospital traffic.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </section>
 
 

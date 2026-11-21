@@ -130,7 +130,12 @@ All models and their feature schemas are saved to `models/` (`.pkl` + `.json`) f
 - **Enterprise Web Dashboard (`static/`)**:
   - **Validation & Benchmarks**: Live KPI metrics ribbon, test confusion matrices, feature weights, and demographic/payer parity audit.
   - **Cohort Master-Detail Workbench**: Dense grid with live filtering across 100 representative hospital visits and docked encounter inspector pane.
-  - **Clinical & Billing Simulator**: Instant presets for ICU Cardiac, Routine Outpatient, Emergency Trauma, and High Denial Payer cases with real-time risk triage and denial prevention guidance.
+  - **Real-World Operations Simulator**: Interactive 4-scenario clinical journey with a 6-stage patient progression visualizer (Intake -> Acuity -> CDS Orders -> LOS Care -> Pre-claim Scrub -> RCM Safeguard).
+  - **Live Unit Admissions Stream**: Real-time hospital ingestion feed with live throughput KPIs and one-click deep encounter inspection.
+- **Deployment Options**:
+  - **Netlify**: Pre-configured via `netlify.toml` with static asset rewrites and API proxies.
+  - **Docker / Cloud Container**: Pre-configured with `Dockerfile`, `docker-compose.yml`, `render.yaml`, and `Procfile`.
+  - **Global Cloudflare Tunnel**: Fast global access via `python start_deployment.py`.
 - **Quickstart**:
   ```powershell
   python run_server.py
