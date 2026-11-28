@@ -1047,14 +1047,14 @@ def simulate_stream_encounter():
     chronic = 1 if (age > 60 or random.random() < 0.35) else 0
 
     if dept == "ICU":
-        los = round(float(np.random.uniform(48, 168)), 1)
-        bill = round(float(np.random.uniform(42000, 115000)), 2)
+        los = int(np.ceil(np.random.uniform(48, 168)))
+        bill = int(np.ceil(np.random.uniform(42000, 115000)))
     elif dept == "ER":
-        los = round(float(np.random.uniform(2, 36)), 1)
-        bill = round(float(np.random.uniform(8000, 48000)), 2)
+        los = int(np.ceil(np.random.uniform(2, 36)))
+        bill = int(np.ceil(np.random.uniform(8000, 48000)))
     else:
-        los = round(float(np.random.uniform(4, 48)), 1)
-        bill = round(float(np.random.uniform(3200, 25000)), 2)
+        los = int(np.ceil(np.random.uniform(4, 48)))
+        bill = int(np.ceil(np.random.uniform(3200, 25000)))
 
     rec = {
         "patient_id": f"P-{random.randint(10000, 99999)}",

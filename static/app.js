@@ -502,15 +502,18 @@ window.selectEncounter = function (index) {
   elements.inspPctClaimRejected.textContent = `${cRej}%`;
 
   elements.btnInspectorLoadSim.onclick = () => {
+    const roundedStay = Math.ceil(Number(row.length_of_stay_hours) || 0);
+    const roundedBill = Math.ceil(Number(row.billed_amount) || 0);
+
     elements.simAge.value = row.age;
     elements.simGender.value = (row.gender === 'Female' || row.gender === 'F') ? 'Female' : 'Male';
     elements.simCity.value = row.city;
     elements.simDepartment.value = row.department;
     elements.simVisittype.value = row.visit_type;
-    elements.simStay.value = row.length_of_stay_hours;
+    elements.simStay.value = roundedStay;
     elements.simChronic.value = String(row.chronic_flag);
     elements.simProvider.value = row.insurance_provider;
-    elements.simBill.value = row.billed_amount;
+    elements.simBill.value = roundedBill;
 
     document.getElementById('tab-btn-simulator').click();
     showToast(`Loaded Encounter ${row.patient_id} into simulator`, 'info');
@@ -827,8 +830,8 @@ function generateClientStreamItem() {
   const age = Math.floor(25 + Math.random() * 65);
   const prov = providers[Math.floor(Math.random() * providers.length)];
   const chronic = (age > 60 || Math.random() < 0.3) ? 1 : 0;
-  const los = d === 'ICU' ? (48 + Math.random() * 96) : (2 + Math.random() * 36);
-  const bill = d === 'ICU' ? (45000 + Math.random() * 65000) : (4000 + Math.random() * 35000);
+  const los = Math.ceil(d === 'ICU' ? (48 + Math.random() * 96) : (2 + Math.random() * 36));
+  const bill = Math.ceil(d === 'ICU' ? (45000 + Math.random() * 65000) : (4000 + Math.random() * 35000));
 
   const risk = (d === 'ICU' || (age > 70 && chronic)) ? 'High' : (d === 'ER' || chronic ? 'Medium' : 'Low');
   const claim = (prov === 'CareOne' && bill > 30000) ? 'Rejected' : (prov === 'MediCareX' && Math.random() < 0.4 ? 'Pending' : 'Paid');
@@ -1105,19 +1108,22 @@ function appendStreamRow(item) {
 
   tr.querySelector('.inspect-stream-btn').addEventListener('click', () => {
     // Populate form with this encounter and evaluate
+    const roundedStay = Math.ceil(Number(item.length_of_stay_hours) || 0);
+    const roundedBill = Math.ceil(Number(item.billed_amount) || 0);
+
     elements.simAge.value = item.age;
     elements.simGender.value = (item.gender === 'Female' || item.gender === 'F') ? 'Female' : 'Male';
     elements.simCity.value = item.city;
     elements.simDepartment.value = item.department;
     elements.simVisittype.value = item.visit_type;
-    elements.simStay.value = item.length_of_stay_hours;
+    elements.simStay.value = roundedStay;
     elements.simChronic.value = String(item.chronic_flag);
     elements.simProvider.value = item.insurance_provider;
-    elements.simBill.value = item.billed_amount;
+    elements.simBill.value = roundedBill;
 
     if (elements.simScenarioTag) elements.simScenarioTag.textContent = `Encounter: ${item.visit_id}`;
     if (elements.scenarioTitleText) elements.scenarioTitleText.textContent = `Streamed Patient Admission: ${item.visit_id}`;
-    if (elements.scenarioDescText) elements.scenarioDescText.textContent = `Patient ${item.patient_id} admitted to ${item.department} (${item.visit_type}) in ${item.city}. Length of stay: ${item.length_of_stay_hours} hours. Insurance: ${item.insurance_provider}. Total encounter charges: $${item.billed_amount.toLocaleString()}.`;
+    if (elements.scenarioDescText) elements.scenarioDescText.textContent = `Patient ${item.patient_id} admitted to ${item.department} (${item.visit_type}) in ${item.city}. Length of stay: ${roundedStay} hours. Insurance: ${item.insurance_provider}. Total encounter charges: $${roundedBill.toLocaleString()}.`;
 
     executeWorkflowSimulation('stream_inspect', false);
     window.scrollTo({ top: 380, behavior: 'smooth' });
