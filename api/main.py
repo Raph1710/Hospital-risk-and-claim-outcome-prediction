@@ -316,6 +316,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def disable_browser_cache_middleware(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.endswith((".js", ".css", ".html")) or path in ["/", "/docs", "/openapi.json"]:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
+@app.get("/.well-known/appspecific/com.chrome.devtools.json")
+def chrome_devtools_support():
+    return {}
+
 # Helper feature builders
 def build_model_a_df(row: Dict[str, Any]) -> pd.DataFrame:
     a_cols = [
