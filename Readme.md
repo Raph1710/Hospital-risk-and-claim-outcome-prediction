@@ -4,8 +4,7 @@
 
 An end-to-end analytics and machine learning platform that turns fragmented hospital data into predictive intelligence — helping hospital leadership manage patient risk and helping finance teams cut revenue leakage from rejected or delayed insurance claims.
 
-> **Live Deployment:** [https://civil-views-qualities-projectors.trycloudflare.com](https://civil-views-qualities-projectors.trycloudflare.com)  
-> **Interactive API Documentation:** [https://civil-views-qualities-projectors.trycloudflare.com/docs](https://civil-views-qualities-projectors.trycloudflare.com/docs)  
+> **Live Deployment:** [https://risk-claim-outcome.netlify.app/](https://risk-claim-outcome.netlify.app/)  
 > **Demo Video:** [Watch the Platform Walkthrough on Google Drive](https://drive.google.com/file/d/1p01Uj3XaCfU4CJJTgAnp2KqGRjMh5cGO/view?usp=sharing)
 
 ---
@@ -135,11 +134,10 @@ All models and their feature schemas are saved to `models/` (`.pkl` + `.json`) f
   - **Real-World Operations Simulator**: Interactive 4-scenario clinical journey with a 6-stage patient progression visualizer (Intake -> Acuity -> CDS Orders -> LOS Care -> Pre-claim Scrub -> RCM Safeguard).
   - **Live Unit Admissions Stream**: Real-time hospital ingestion feed with live throughput KPIs and one-click deep encounter inspection.
 - **Deployment & Access**:
-  - **Live Web Platform**: [https://civil-views-qualities-projectors.trycloudflare.com](https://civil-views-qualities-projectors.trycloudflare.com)
-  - **Interactive API Documentation**: [https://civil-views-qualities-projectors.trycloudflare.com/docs](https://civil-views-qualities-projectors.trycloudflare.com/docs)
+  - **Live Web Platform (Netlify)**: [https://risk-claim-outcome.netlify.app/](https://risk-claim-outcome.netlify.app/)
   - **Netlify**: Pre-configured via `netlify.toml` with static asset rewrites and API proxies.
   - **Docker / Cloud Container**: Pre-configured with `Dockerfile`, `docker-compose.yml`, `render.yaml`, and `Procfile`.
-  - **Global Cloudflare Tunnel**: Fast global access via `python start_deployment.py`.
+  - **Local / Self-Hosted API**: Fast local and tunnel access via `python start_deployment.py`.
 - **Quickstart**:
   ```powershell
   python run_server.py
