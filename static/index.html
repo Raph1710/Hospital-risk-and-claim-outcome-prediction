@@ -321,7 +321,7 @@
                   <th>Stay</th>
                   <th>Actual Risk</th>
                   <th>Model A Pred</th>
-                  <th>Billed ($)</th>
+                  <th>Billed (₹)</th>
                   <th>Payer</th>
                   <th>Actual Claim</th>
                   <th>Model B Pred</th>
@@ -574,9 +574,9 @@
               </div>
 
               <div class="form-field full">
-                <label for="sim-bill">Billed Amount ($ USD)</label>
+                <label for="sim-bill">Billed Amount (₹ INR)</label>
                 <input type="number" step="any" id="sim-bill" min="1" max="500000" value="85000" required>
-                <span style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Institution Average Encounter Charge: $24,711.37</span>
+                <span style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Institution Average Encounter Charge: ₹24,711.37</span>
               </div>
 
               <div class="form-field full" style="margin-top: 6px; display: flex; gap: 8px;">
@@ -651,7 +651,7 @@
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <span style="font-size: 0.8rem; font-weight: 700;">Model B: Claim Denial &amp; RCM Mitigation (Random Forest)</span>
                 <div style="display: flex; gap: 6px; align-items: center;">
-                  <span class="panel-tag" id="sim-revenue-at-risk" style="color: #fb7185; border-color: #881337;">$85,000.00 At Risk</span>
+                  <span class="panel-tag" id="sim-revenue-at-risk" style="color: #fb7185; border-color: #881337;">₹85,000.00 At Risk</span>
                   <span class="status-tag rejected" id="badge-sim-claim">Rejected (Denial Risk)</span>
                 </div>
               </div>
@@ -675,8 +675,8 @@
                 <strong style="color: var(--text-primary);">Pre-Submission Denial Mitigation Safeguards:</strong>
                 <ul id="rec-list-claim">
                   <li>Pre-Submission Scrub Lock: Automated billing hold placed. Payer CareOne exhibits historical dispute rate of 30.3%. Attach physician clinical narrative.</li>
-                  <li>ICD-10 Medical Necessity Crosswalk: Verify secondary diagnoses support total billed charges ($85,000.00) and 96 hours stay.</li>
-                  <li>High-Dollar Financial Audit: Billed charges exceed institution baseline ($24,711.37). Coding review required before EDI transmission.</li>
+                  <li>ICD-10 Medical Necessity Crosswalk: Verify secondary diagnoses support total billed charges (₹85,000.00) and 96 hours stay.</li>
+                  <li>High-Value Financial Audit: Billed charges exceed institution baseline (₹24,711.37). Coding review required before EDI transmission.</li>
                 </ul>
               </div>
             </div>
@@ -729,7 +729,7 @@
                       <span class="sim-timeline-phase">Care Delivery &amp; Charge Accumulation</span>
                       <span class="sim-timeline-time">96:00 (Discharge)</span>
                     </div>
-                    <p class="sim-timeline-desc">ICU treatment concluded over 96.0 hours. Accumulated hospital charges: $85,000.00.</p>
+                    <p class="sim-timeline-desc">ICU treatment concluded over 96.0 hours. Accumulated hospital charges: ₹85,000.00.</p>
                   </div>
                 </div>
 
@@ -751,7 +751,7 @@
                       <span class="sim-timeline-phase">RCM Safeguard &amp; Electronic Adjudication</span>
                       <span class="sim-timeline-time">96:30 (+30 min)</span>
                     </div>
-                    <p class="sim-timeline-desc">Pre-submission hold applied; clinical chart attached. $85,000.00 revenue protected.</p>
+                    <p class="sim-timeline-desc">Pre-submission hold applied; clinical chart attached. ₹85,000.00 revenue protected.</p>
                   </div>
                 </div>
               </div>
@@ -799,7 +799,7 @@
           </div>
           <div class="stream-kpi-item">
             <span class="stream-kpi-label">Protected Revenue Value</span>
-            <div class="stream-kpi-value" id="kpi-stream-revenue" style="color: #34d399;">$0</div>
+            <div class="stream-kpi-value" id="kpi-stream-revenue" style="color: #34d399;">₹0</div>
           </div>
         </div>
 
@@ -946,6 +946,6 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- App Script -->
-  <script src="/static/app.js?v=2.0.5"></script>
+  <script src="/static/app.js?v=2.0.6"></script>
 </body>
 </html>

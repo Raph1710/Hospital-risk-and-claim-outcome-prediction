@@ -175,7 +175,7 @@ function getTagClass(val) {
 }
 
 function formatCurrency(num) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(num);
 }
 
 // Navigation Tabs
@@ -229,7 +229,7 @@ const FALLBACK_METRICS = {
       { feature: 'billed_amount', importance: 0.1472, desc: 'Total monetary encounter charges' },
       { feature: 'provider_rejection_rate', importance: 0.1182, desc: 'Payer dispute frequency' },
       { feature: 'department_ICU', importance: 0.0895, desc: 'ICU high-complexity billing' },
-      { feature: 'above_avg_bill', importance: 0.0783, desc: 'Encounter charges > $24,711' },
+      { feature: 'above_avg_bill', importance: 0.0783, desc: 'Encounter charges > ₹24,711' },
       { feature: 'insurance_provider_CareOne', importance: 0.0450, desc: 'CareOne commercial policies' }
     ],
     fairness_by_segment: [
@@ -783,7 +783,7 @@ function generateClientFallbackSimulation(payload) {
   const safeguards = [];
   if (claim === 'Rejected') {
     safeguards.push({ action: 'Pre-Submission Scrub Lock', detail: `Automated billing hold placed. Payer ${payload.insurance_provider} exhibits historical dispute rate > 29%. Attach physician clinical narrative.`, status: 'ACTION REQUIRED' });
-    safeguards.push({ action: 'ICD-10 Medical Necessity Crosswalk', detail: `Verify primary and secondary ICD-10 diagnostic codes justify total billed charges ($${payload.billed_amount.toLocaleString()}) and ${payload.length_of_stay_hours} hours stay.`, status: 'PENDING REVIEW' });
+    safeguards.push({ action: 'ICD-10 Medical Necessity Crosswalk', detail: `Verify primary and secondary ICD-10 diagnostic codes justify total billed charges (₹${payload.billed_amount.toLocaleString('en-IN')}) and ${payload.length_of_stay_hours} hours stay.`, status: 'PENDING REVIEW' });
   } else if (claim === 'Pending') {
     safeguards.push({ action: 'Prior-Authorization Rapid Escalation', detail: `Transmit electronic pre-authorization token directly to ${payload.insurance_provider} portal to eliminate 30-day adjudication stall.`, status: 'IN PROGRESS' });
   } else {
@@ -794,7 +794,7 @@ function generateClientFallbackSimulation(payload) {
     { step: 1, phase: 'Patient Intake & Triage', department: payload.department, timestamp: '00:00 (Admission)', summary: `Patient registered via ${payload.visit_type} setting in ${payload.city}.`, status: 'Completed' },
     { step: 2, phase: 'Model A: Clinical Acuity Stratification', department: 'Clinical Decision Support', timestamp: '00:02 (+2 min)', summary: `Classified acuity as ${risk} Risk (${(Math.max(pHigh, pMed, pLow)*100).toFixed(1)}% probability).`, status: risk === 'High' ? 'High Priority' : 'Standard Care' },
     { step: 3, phase: 'Clinical Protocol Execution', department: `${payload.department} Monitored Care`, timestamp: '00:10 (+10 min)', summary: orders[0].order, status: 'Active Order' },
-    { step: 4, phase: 'Care Delivery & Charge Accumulation', department: 'Hospital Billing', timestamp: `${payload.length_of_stay_hours}h:00 (Discharge)`, summary: `Encounter concluded after ${payload.length_of_stay_hours} hours. Total charges: $${payload.billed_amount.toLocaleString()}.`, status: 'Completed' },
+    { step: 4, phase: 'Care Delivery & Charge Accumulation', department: 'Hospital Billing', timestamp: `${payload.length_of_stay_hours}h:00 (Discharge)`, summary: `Encounter concluded after ${payload.length_of_stay_hours} hours. Total charges: ₹${payload.billed_amount.toLocaleString('en-IN')}.`, status: 'Completed' },
     { step: 5, phase: 'Model B: Pre-Claim Denial Scrubbing', department: 'Revenue Cycle Intelligence', timestamp: `${payload.length_of_stay_hours}h:15 (+15 min)`, summary: `Evaluated payer ${payload.insurance_provider}. Predicted Status: ${claim}.`, status: claim === 'Rejected' ? 'Denial Alert' : 'Clean Claim' },
     { step: 6, phase: 'RCM Safeguard & Electronic Adjudication', department: 'Patient Financial Services', timestamp: `${payload.length_of_stay_hours}h:30 (+30 min)`, summary: safeguards[0].action, status: 'Safeguarded' }
   ];
@@ -924,11 +924,11 @@ function renderWorkflowSimulationResults(data, autoWalkthrough) {
   if (elements.simRevenueAtRisk) {
     const atRisk = data.financial_rcm.revenue_at_risk;
     if (atRisk > 0) {
-      elements.simRevenueAtRisk.textContent = `$${atRisk.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} At Risk`;
+      elements.simRevenueAtRisk.textContent = `₹${atRisk.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} At Risk`;
       elements.simRevenueAtRisk.style.color = '#fb7185';
       elements.simRevenueAtRisk.style.borderColor = '#881337';
     } else {
-      elements.simRevenueAtRisk.textContent = '$0.00 At Risk (Clean Claim)';
+      elements.simRevenueAtRisk.textContent = '₹0.00 At Risk (Clean Claim)';
       elements.simRevenueAtRisk.style.color = '#34d399';
       elements.simRevenueAtRisk.style.borderColor = '#065f46';
     }
@@ -1099,7 +1099,7 @@ function appendStreamRow(item) {
     <td>${item.department} (${item.visit_type})</td>
     <td><span class="status-tag ${riskClass}">${item.predicted_risk}</span></td>
     <td><span class="status-tag ${claimClass}">${item.predicted_claim_status}</span></td>
-    <td style="font-family: var(--font-mono); font-weight: 600;">$${item.billed_amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+    <td style="font-family: var(--font-mono); font-weight: 600;">₹${item.billed_amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
     <td style="font-size: 0.73rem; color: var(--text-secondary);">${item.action_note}</td>
     <td style="text-align: center;">
       <button class="btn-ctrl sm inspect-stream-btn" style="padding: 3px 8px; font-size: 0.68rem;">Inspect</button>
@@ -1123,7 +1123,7 @@ function appendStreamRow(item) {
 
     if (elements.simScenarioTag) elements.simScenarioTag.textContent = `Encounter: ${item.visit_id}`;
     if (elements.scenarioTitleText) elements.scenarioTitleText.textContent = `Streamed Patient Admission: ${item.visit_id}`;
-    if (elements.scenarioDescText) elements.scenarioDescText.textContent = `Patient ${item.patient_id} admitted to ${item.department} (${item.visit_type}) in ${item.city}. Length of stay: ${roundedStay} hours. Insurance: ${item.insurance_provider}. Total encounter charges: $${roundedBill.toLocaleString()}.`;
+    if (elements.scenarioDescText) elements.scenarioDescText.textContent = `Patient ${item.patient_id} admitted to ${item.department} (${item.visit_type}) in ${item.city}. Length of stay: ${roundedStay} hours. Insurance: ${item.insurance_provider}. Total encounter charges: ₹${roundedBill.toLocaleString('en-IN')}.`;
 
     executeWorkflowSimulation('stream_inspect', false);
     window.scrollTo({ top: 380, behavior: 'smooth' });
@@ -1142,7 +1142,7 @@ function updateStreamKpis() {
   if (elements.kpiStreamHighRisk) elements.kpiStreamHighRisk.textContent = state.streamHighRisk;
   if (elements.kpiStreamDenials) elements.kpiStreamDenials.textContent = state.streamDenials;
   if (elements.kpiStreamRevenue) {
-    elements.kpiStreamRevenue.textContent = `$${state.streamRevenue.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    elements.kpiStreamRevenue.textContent = `₹${state.streamRevenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
   }
 }
 

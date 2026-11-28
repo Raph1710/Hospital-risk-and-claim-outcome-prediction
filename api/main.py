@@ -151,7 +151,7 @@ METRICS_DATA = {
             {"feature": "billed_amount", "importance": 0.1472, "desc": "Total monetary amount billed for visit"},
             {"feature": "provider_rejection_rate", "importance": 0.1182, "desc": "Payer specific historical dispute frequency"},
             {"feature": "department_ICU", "importance": 0.0895, "desc": "Intensive Care high-claim complexity"},
-            {"feature": "above_avg_bill", "importance": 0.0783, "desc": "Binary indicator if billed amount > $24,711"},
+            {"feature": "above_avg_bill", "importance": 0.0783, "desc": "Binary indicator if billed amount > ₹24,711"},
             {"feature": "department_General", "importance": 0.0552, "desc": "Standard general admission baseline"},
             {"feature": "department_Orthopedics", "importance": 0.0354, "desc": "Surgical implant and hardware claims"},
             {"feature": "insurance_provider_HealthPlus", "importance": 0.0347, "desc": "Payer HealthPlus commercial policies"},
@@ -629,7 +629,7 @@ def predict_claim(payload: ClaimPredictionRequest):
             billing_recommendations.append("Clean Claim Profile: High probability of clean automatic adjudication without dispute.")
 
         if payload.billed_amount > OVERALL_AVG_BILL:
-            billing_recommendations.append(f"High-Value Audit Flag: Billed amount (${payload.billed_amount:,.2f}) exceeds institution average (${OVERALL_AVG_BILL:,.2f}).")
+            billing_recommendations.append(f"High-Value Audit Flag: Billed amount (₹{payload.billed_amount:,.2f}) exceeds institution average (₹{OVERALL_AVG_BILL:,.2f}).")
 
         badge_color = "rose" if predicted_claim == "Rejected" else ("amber" if predicted_claim == "Pending" else "emerald")
 
@@ -930,7 +930,7 @@ def simulate_hospital_workflow(payload: ScenarioSimulationRequest):
         })
         rcm_safeguards.append({
             "action": "ICD-10 Medical Necessity Crosswalk",
-            "detail": f"Verify primary and secondary ICD-10 diagnostic codes justify total billed charges (${payload.billed_amount:,.2f}) and {payload.length_of_stay_hours} hours stay.",
+            "detail": f"Verify primary and secondary ICD-10 diagnostic codes justify total billed charges (₹{payload.billed_amount:,.2f}) and {payload.length_of_stay_hours} hours stay.",
             "status": "PENDING REVIEW"
         })
     elif predicted_claim == "Pending":
@@ -948,8 +948,8 @@ def simulate_hospital_workflow(payload: ScenarioSimulationRequest):
 
     if payload.billed_amount > OVERALL_AVG_BILL:
         rcm_safeguards.append({
-            "action": "High-Dollar Encounter Financial Audit",
-            "detail": f"Billed charges (${payload.billed_amount:,.2f}) exceed institution average (${OVERALL_AVG_BILL:,.2f}). Internal coding verification queued.",
+            "action": "High-Value Encounter Financial Audit",
+            "detail": f"Billed charges (₹{payload.billed_amount:,.2f}) exceed institution average (₹{OVERALL_AVG_BILL:,.2f}). Internal coding verification queued.",
             "status": "AUDIT QUEUE"
         })
 
@@ -984,7 +984,7 @@ def simulate_hospital_workflow(payload: ScenarioSimulationRequest):
             "phase": "Care Delivery & Charge Accumulation",
             "department": "Hospital Billing & Pharmacy",
             "timestamp": f"{payload.length_of_stay_hours:.0f}:00 (Discharge)",
-            "summary": f"Encounter completed over {payload.length_of_stay_hours} hours. Accumulated hospital charges: ${payload.billed_amount:,.2f}.",
+            "summary": f"Encounter completed over {payload.length_of_stay_hours} hours. Accumulated hospital charges: ₹{payload.billed_amount:,.2f}.",
             "status": "Completed"
         },
         {
