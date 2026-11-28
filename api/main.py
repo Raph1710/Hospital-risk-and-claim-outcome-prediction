@@ -338,6 +338,11 @@ def favicon():
     return Response(status_code=204)
 
 # Helper feature builders
+def normalize_gender(val: Any) -> str:
+    s = str(val or "M").strip().upper()
+    return "F" if s.startswith("F") else "M"
+
+
 def build_model_a_df(row: Dict[str, Any]) -> pd.DataFrame:
     a_cols = [
         "age", "chronic_flag", "length_of_stay_hours",
@@ -354,7 +359,7 @@ def build_model_a_df(row: Dict[str, Any]) -> pd.DataFrame:
         "is_weekend": [int(row.get("is_weekend", 0))],
         "department": [str(row.get("department", "General"))],
         "visit_type": [str(row.get("visit_type", "OPD"))],
-        "gender": [str(row.get("gender", "Male"))],
+        "gender": [normalize_gender(row.get("gender"))],
         "city": [str(row.get("city", "Mumbai"))],
         "insurance_provider": [str(row.get("insurance_provider", "SecureLife"))]
     }
@@ -397,7 +402,7 @@ def build_model_b_df(row: Dict[str, Any], risk_score: Optional[str] = None) -> p
         "high_risk_flag": [high_risk_flag],
         "department": [str(row.get("department", "General"))],
         "visit_type": [str(row.get("visit_type", "OPD"))],
-        "gender": [str(row.get("gender", "Male"))],
+        "gender": [normalize_gender(row.get("gender"))],
         "city": [str(row.get("city", "Mumbai"))],
         "insurance_provider": [provider]
     }

@@ -425,7 +425,7 @@ function renderMasterTable() {
       <tr class="${isSelected ? 'selected' : ''}" onclick="selectEncounter(${idx})">
         <td style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-blue);">${row.patient_id}</td>
         <td style="font-family: var(--font-mono); color: var(--text-muted);">${row.visit_id}</td>
-        <td>${row.age}/${row.gender === 'Female' ? 'F' : 'M'}</td>
+        <td>${row.age}/${(row.gender === 'Female' || row.gender === 'F') ? 'F' : 'M'}</td>
         <td>${row.city}</td>
         <td><span class="status-tag neutral">${row.department}</span></td>
         <td>${row.length_of_stay_hours}h</td>
@@ -461,7 +461,7 @@ window.selectEncounter = function (index) {
   elements.inspectorTitle.textContent = `${row.patient_id} (${row.visit_id})`;
   elements.inspectorTag.textContent = `${row.department} • ${row.visit_type}`;
 
-  elements.inspDemographics.textContent = `${row.age} yrs, ${row.gender}, ${row.city}`;
+  elements.inspDemographics.textContent = `${row.age} yrs, ${(row.gender === 'Female' || row.gender === 'F') ? 'Female' : 'Male'}, ${row.city}`;
   elements.inspDeptType.textContent = `${row.department} (${row.visit_type})`;
   elements.inspStay.textContent = `${row.length_of_stay_hours} Hours`;
   elements.inspChronic.textContent = row.chronic_flag === 1 ? 'Present (Flag = 1)' : 'None';
@@ -503,7 +503,7 @@ window.selectEncounter = function (index) {
 
   elements.btnInspectorLoadSim.onclick = () => {
     elements.simAge.value = row.age;
-    elements.simGender.value = row.gender;
+    elements.simGender.value = (row.gender === 'Female' || row.gender === 'F') ? 'Female' : 'Male';
     elements.simCity.value = row.city;
     elements.simDepartment.value = row.department;
     elements.simVisittype.value = row.visit_type;
@@ -1092,7 +1092,7 @@ function appendStreamRow(item) {
   tr.innerHTML = `
     <td style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.72rem;">${item.timestamp}</td>
     <td style="font-family: var(--font-mono); font-weight: 600; color: var(--accent-blue);">${item.visit_id}</td>
-    <td>${item.age}y ${item.gender} • ${item.city}</td>
+    <td>${item.age}y ${(item.gender === 'Female' || item.gender === 'F') ? 'Female' : 'Male'} • ${item.city}</td>
     <td>${item.department} (${item.visit_type})</td>
     <td><span class="status-tag ${riskClass}">${item.predicted_risk}</span></td>
     <td><span class="status-tag ${claimClass}">${item.predicted_claim_status}</span></td>
@@ -1106,7 +1106,7 @@ function appendStreamRow(item) {
   tr.querySelector('.inspect-stream-btn').addEventListener('click', () => {
     // Populate form with this encounter and evaluate
     elements.simAge.value = item.age;
-    elements.simGender.value = item.gender;
+    elements.simGender.value = (item.gender === 'Female' || item.gender === 'F') ? 'Female' : 'Male';
     elements.simCity.value = item.city;
     elements.simDepartment.value = item.department;
     elements.simVisittype.value = item.visit_type;
