@@ -1140,11 +1140,6 @@ function updateStreamKpis() {
   }
 }
 
-const recBClass = claim === 'Rejected' ? 'danger' : (claim === 'Pending' ? 'warning' : 'success');
-elements.recBoxClaim.className = `output-protocol-box ${recBClass}`;
-elements.recListClaim.innerHTML = dataB.billing_recommendations.map(r => `<li>${r}</li>`).join('');
-}
-
 // =========================================================================
 // TAB 4: AUDIT LOGS TABLE
 // =========================================================================
@@ -1196,10 +1191,14 @@ async function checkHealth() {
     const res = await fetch('/api/health');
     if (res.ok) {
       const data = await res.json();
-      elements.systemStatusText.textContent = `FastAPI v1.0 • ${data.models.model_a.algorithm} & ${data.models.model_b.algorithm}`;
+      if (elements.systemStatusText) {
+        elements.systemStatusText.textContent = `FastAPI v1.0 • ${data.models.model_a.algorithm} & ${data.models.model_b.algorithm}`;
+      }
     }
   } catch (e) {
-    elements.systemStatusText.textContent = `API Disconnected`;
+    if (elements.systemStatusText) {
+      elements.systemStatusText.textContent = `API Disconnected`;
+    }
   }
 }
 
