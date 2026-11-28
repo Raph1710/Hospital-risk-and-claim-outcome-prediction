@@ -552,7 +552,7 @@
 
               <div class="form-field">
                 <label for="sim-stay">Length of Stay (Hours)</label>
-                <input type="number" step="0.5" id="sim-stay" min="1" max="1000" value="96" required>
+                <input type="number" step="any" id="sim-stay" min="1" max="1000" value="96" required>
               </div>
 
               <div class="form-field">
@@ -575,7 +575,7 @@
 
               <div class="form-field full">
                 <label for="sim-bill">Billed Amount ($ USD)</label>
-                <input type="number" step="100" id="sim-bill" min="100" max="500000" value="85000" required>
+                <input type="number" step="any" id="sim-bill" min="1" max="500000" value="85000" required>
                 <span style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Institution Average Encounter Charge: $24,711.37</span>
               </div>
 
@@ -946,6 +946,6 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- App Script -->
-  <script src="/static/app.js?v=2.0.4"></script>
+  <script src="/static/app.js?v=2.0.5"></script>
 </body>
 </html>
