@@ -4,7 +4,9 @@
 
 An end-to-end analytics and machine learning platform that turns fragmented hospital data into predictive intelligence — helping hospital leadership manage patient risk and helping finance teams cut revenue leakage from rejected or delayed insurance claims.
 
-> 🎥 **Demo Video:** [Watch the Platform Walkthrough on Google Drive](https://drive.google.com/file/d/1p01Uj3XaCfU4CJJTgAnp2KqGRjMh5cGO/view?usp=sharing)
+> **Live Deployment:** [https://civil-views-qualities-projectors.trycloudflare.com](https://civil-views-qualities-projectors.trycloudflare.com)  
+> **Interactive API Documentation:** [https://civil-views-qualities-projectors.trycloudflare.com/docs](https://civil-views-qualities-projectors.trycloudflare.com/docs)  
+> **Demo Video:** [Watch the Platform Walkthrough on Google Drive](https://drive.google.com/file/d/1p01Uj3XaCfU4CJJTgAnp2KqGRjMh5cGO/view?usp=sharing)
 
 ---
 
@@ -132,7 +134,9 @@ All models and their feature schemas are saved to `models/` (`.pkl` + `.json`) f
   - **Cohort Master-Detail Workbench**: Dense grid with live filtering across 100 representative hospital visits and docked encounter inspector pane.
   - **Real-World Operations Simulator**: Interactive 4-scenario clinical journey with a 6-stage patient progression visualizer (Intake -> Acuity -> CDS Orders -> LOS Care -> Pre-claim Scrub -> RCM Safeguard).
   - **Live Unit Admissions Stream**: Real-time hospital ingestion feed with live throughput KPIs and one-click deep encounter inspection.
-- **Deployment Options**:
+- **Deployment & Access**:
+  - **Live Web Platform**: [https://civil-views-qualities-projectors.trycloudflare.com](https://civil-views-qualities-projectors.trycloudflare.com)
+  - **Interactive API Documentation**: [https://civil-views-qualities-projectors.trycloudflare.com/docs](https://civil-views-qualities-projectors.trycloudflare.com/docs)
   - **Netlify**: Pre-configured via `netlify.toml` with static asset rewrites and API proxies.
   - **Docker / Cloud Container**: Pre-configured with `Dockerfile`, `docker-compose.yml`, `render.yaml`, and `Procfile`.
   - **Global Cloudflare Tunnel**: Fast global access via `python start_deployment.py`.
