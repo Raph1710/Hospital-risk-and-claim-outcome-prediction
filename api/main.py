@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 # Setup logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -329,6 +329,13 @@ async def disable_browser_cache_middleware(request: Request, call_next):
 @app.get("/.well-known/appspecific/com.chrome.devtools.json")
 def chrome_devtools_support():
     return {}
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    favicon_path = STATIC_DIR / "favicon.ico"
+    if favicon_path.exists():
+        return FileResponse(str(favicon_path), media_type="image/x-icon")
+    return Response(status_code=204)
 
 # Helper feature builders
 def build_model_a_df(row: Dict[str, Any]) -> pd.DataFrame:
