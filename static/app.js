@@ -912,9 +912,10 @@ function renderWorkflowSimulationResults(data, autoWalkthrough) {
 
   const recAClass = risk === 'High' ? 'danger' : (risk === 'Medium' ? 'warning' : 'success');
   elements.recBoxRisk.className = `output-protocol-box ${recAClass}`;
-  elements.recListRisk.innerHTML = data.clinical_acuity.orders.map(o => `
-    <li><strong>${o.order} [${o.priority}]:</strong> ${o.detail}</li>
-  `).join('');
+  elements.recListRisk.innerHTML = data.clinical_acuity.orders.map(o => {
+    const detail = (o.detail || '').replace(/\$/g, '₹');
+    return `<li><strong>${o.order} [${o.priority}]:</strong> ${detail}</li>`;
+  }).join('');
 
   // 2. Model B Output
   const claim = data.financial_rcm.predicted_claim;
@@ -948,9 +949,10 @@ function renderWorkflowSimulationResults(data, autoWalkthrough) {
 
   const recBClass = claim === 'Rejected' ? 'danger' : (claim === 'Pending' ? 'warning' : 'success');
   elements.recBoxClaim.className = `output-protocol-box ${recBClass}`;
-  elements.recListClaim.innerHTML = data.financial_rcm.safeguards.map(s => `
-    <li><strong>${s.action} [${s.status}]:</strong> ${s.detail}</li>
-  `).join('');
+  elements.recListClaim.innerHTML = data.financial_rcm.safeguards.map(s => {
+    const detail = (s.detail || '').replace(/\$/g, '₹');
+    return `<li><strong>${s.action} [${s.status}]:</strong> ${detail}</li>`;
+  }).join('');
 
   // 3. Render 6-Stage Timeline
   renderJourneyTimeline(data.timeline, autoWalkthrough);
@@ -959,7 +961,9 @@ function renderWorkflowSimulationResults(data, autoWalkthrough) {
 function renderJourneyTimeline(timeline, autoWalkthrough) {
   if (!elements.simTimelineSteps) return;
 
-  elements.simTimelineSteps.innerHTML = timeline.map(t => `
+  elements.simTimelineSteps.innerHTML = timeline.map(t => {
+    const cleanSummary = (t.summary || '').replace(/\$/g, '₹');
+    return `
     <div class="sim-timeline-step ${autoWalkthrough ? '' : 'completed'}" id="timeline-step-${t.step}">
       <div class="sim-timeline-marker">${t.step}</div>
       <div class="sim-timeline-content">
@@ -967,10 +971,11 @@ function renderJourneyTimeline(timeline, autoWalkthrough) {
           <span class="sim-timeline-phase">${t.phase}</span>
           <span class="sim-timeline-time">${t.timestamp}</span>
         </div>
-        <p class="sim-timeline-desc">${t.summary} <span class="status-tag neutral" style="margin-left: 4px;">${t.status}</span></p>
+        <p class="sim-timeline-desc">${cleanSummary} <span class="status-tag neutral" style="margin-left: 4px;">${t.status}</span></p>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   if (autoWalkthrough) {
     if (elements.simWalkthroughStatus) elements.simWalkthroughStatus.textContent = 'Simulating Step-by-Step Hospital Journey...';
@@ -1250,6 +1255,13 @@ document.addEventListener('DOMContentLoaded', () => {
   elements.batchModal.addEventListener('click', (e) => { if (e.target === elements.batchModal) closeBatchModal(); });
 
   elements.btnRefreshLogs.addEventListener('click', fetchAuditLogs);
+
+  // Sanitize any initial DOM strings containing dollar signs to rupees
+  document.querySelectorAll('.sim-timeline-desc, #rec-list-claim li, .panel-tag, .form-field span, th, label').forEach(el => {
+    if (el.textContent.includes('$')) {
+      el.textContent = el.textContent.replace(/\$/g, '₹');
+    }
+  });
 
   checkHealth();
   setInterval(checkHealth, 30000);
